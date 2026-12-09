@@ -42,11 +42,9 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
   const [part3, setPart3] = useState({});
   const [timeline, setTimeline] = useState([]);
   const [declaration, setDeclaration] = useState(EMPTY_DECLARATION);
-  const [attachments, setAttachments] = useState([]);
 
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [uploadingKey, setUploadingKey] = useState(null);
   const [banner, setBanner] = useState(null);
   const [validationErrors, setValidationErrors] = useState([]);
 
@@ -137,7 +135,6 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
     setPart2({});
     setPart3({});
     setTimeline([]);
-    setAttachments([]);
     setDeclaration({
       ...EMPTY_DECLARATION,
       pi_signature_name: memberName,
@@ -173,7 +170,6 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
     setPart2(app.part2 || {});
     setPart3(app.part3 || {});
     setTimeline(app.timeline || []);
-    setAttachments(app.attachments || []);
     setDeclaration({
       declaration_accepted: Boolean(app.declaration_accepted),
       declaration_place: app.declaration_place || "",
@@ -233,11 +229,10 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
       setEditingAppId(saved.id);
       setAppNumber(saved.application_number);
       setAppStatus(saved.status);
-      setAttachments(saved.attachments || []);
       await refreshAppsList();
       setBanner({
         type: "success",
-        text: `Draft saved (${saved.application_number}). You can now upload enclosures or submit.`,
+        text: `Draft saved (${saved.application_number}). You can resume and submit anytime.`,
       });
       return saved;
     } catch (err) {
@@ -245,49 +240,6 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
       return null;
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleUploadFile = async (attachmentKey, file) => {
-    if (!file) return;
-    setUploadingKey(attachmentKey);
-    setBanner(null);
-    try {
-      let targetAppId = editingAppId;
-      if (!targetAppId) {
-        const saved = await grantsApi.saveDraft(activeRegNo, buildPayload());
-        targetAppId = saved.id;
-        setEditingAppId(saved.id);
-        setAppNumber(saved.application_number);
-      }
-      const updated = await grantsApi.uploadAttachment(
-        activeRegNo,
-        targetAppId,
-        attachmentKey,
-        file
-      );
-      setAttachments(updated.attachments || []);
-      await refreshAppsList();
-      setBanner({ type: "success", text: `Uploaded enclosure: ${file.name}` });
-    } catch (err) {
-      setBanner({ type: "error", text: err.message });
-    } finally {
-      setUploadingKey(null);
-    }
-  };
-
-  const handleRemoveFile = async (attachmentKey) => {
-    if (!editingAppId) return;
-    try {
-      const updated = await grantsApi.deleteAttachment(
-        activeRegNo,
-        editingAppId,
-        attachmentKey
-      );
-      setAttachments(updated.attachments || []);
-      await refreshAppsList();
-    } catch (err) {
-      setBanner({ type: "error", text: err.message });
     }
   };
 
@@ -304,11 +256,10 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
 
       const submitted = await grantsApi.submitApplication(activeRegNo, saved.id);
       setAppStatus(submitted.status);
-      setAttachments(submitted.attachments || []);
       await refreshAppsList();
       setBanner({
         type: "success",
-        text: `Application ${submitted.application_number} submitted! Download Folder 1 & Folder 2 (Blinded Part III) below.`,
+        text: `Application ${submitted.application_number} submitted successfully!`,
       });
     } catch (err) {
       setValidationErrors(err.errors || []);
@@ -326,12 +277,6 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
     Number(part2.budget_consumable || 0) +
     Number(part2.budget_non_consumable || 0) +
     Number(part2.budget_manpower || 0);
-
-  const attachedByKey = useMemo(() => {
-    const map = {};
-    for (const a of attachments) map[a.attachment_key] = a;
-    return map;
-  }, [attachments]);
 
   return (
     <div className="isppd-grants-scope">
@@ -410,8 +355,8 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
 
             <ul className="scheme-highlights">
               <li>Personal details auto-filled from your ISPPD membership record</li>
-              <li>Word-count, CTRI &amp; mandatory enclosure validation built in</li>
-              <li>Instant 2-Folder PDF &amp; Blinded Part III ZIP export on submission</li>
+              <li>Word-count, character-limit &amp; eligibility checks built in</li>
+              <li>Draft &amp; final applications saved directly to ISPPD database</li>
             </ul>
           </aside>
 
@@ -582,38 +527,6 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
                       >
                         {app.status === "SUBMITTED" ? "View" : "Resume Draft"}
                       </button>
-                      <a
-                        className="btn-link btn-sm"
-                        href={grantsApi.getExportUrl(
-                          activeRegNo,
-                          app.id,
-                          "folder1"
-                        )}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Folder 1 PDF
-                      </a>
-                      <a
-                        className="btn-link btn-sm"
-                        href={grantsApi.getExportUrl(
-                          activeRegNo,
-                          app.id,
-                          "folder2"
-                        )}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Folder 2 (Blinded)
-                      </a>
-                      <a
-                        className="btn-link btn-sm"
-                        href={grantsApi.getExportUrl(activeRegNo, app.id, "zip")}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        2-Folder ZIP
-                      </a>
                     </div>
                   </div>
                 ))}
@@ -676,8 +589,7 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
                 <a href="#section-part1">1. Personal Details</a>
                 <a href="#section-part2">2. Application Details</a>
                 <a href="#section-part3">3. Blinded Information</a>
-                <a href="#section-enclosures">4. Enclosures</a>
-                <a href="#section-terms">5. Terms &amp; Sign</a>
+                <a href="#section-terms">4. Terms &amp; Sign</a>
               </nav>
 
               <section id="section-part1" className="card">
@@ -745,69 +657,6 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
                     disabled={isLocked}
                   />
                 )}
-              </section>
-
-              <section id="section-enclosures" className="card">
-                <div className="section-title-badge">Enclosures</div>
-                <h3>Enclosures / Attachments</h3>
-                <p className="muted-note">
-                  Accepted formats: PDF, PNG, JPG, DOC, DOCX (max 10 MB per file).
-                </p>
-                <div className="attachments-list">
-                  {activeGrantSpec.attachments.map((att) => {
-                    const existing = attachedByKey[att.key];
-                    const isRequired =
-                      att.required || (att.required_if_rct && Boolean(part3.is_rct));
-                    return (
-                      <div key={att.key} className="attachment-row">
-                        <div className="attachment-info">
-                          <strong>{att.label}</strong>
-                          {isRequired ? (
-                            <span className="req-badge">Mandatory</span>
-                          ) : (
-                            <span className="opt-badge">Optional / Conditional</span>
-                          )}
-                          {existing && (
-                            <div className="uploaded-meta">
-                              Uploaded: <code>{existing.original_filename}</code> (
-                              {(existing.file_size / 1024).toFixed(1)} KB)
-                            </div>
-                          )}
-                        </div>
-                        {!isLocked && (
-                          <div className="attachment-controls">
-                            <label className="upload-btn">
-                              {uploadingKey === att.key
-                                ? "Uploading..."
-                                : existing
-                                ? "Replace File"
-                                : "Upload File"}
-                              <input
-                                type="file"
-                                accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
-                                disabled={uploadingKey === att.key}
-                                onChange={(e) => {
-                                  const f = e.target.files?.[0];
-                                  if (f) handleUploadFile(att.key, f);
-                                  e.target.value = "";
-                                }}
-                              />
-                            </label>
-                            {existing && (
-                              <button
-                                type="button"
-                                className="btn-danger btn-sm"
-                                onClick={() => handleRemoveFile(att.key)}
-                              >
-                                Remove
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
               </section>
 
               <section id="section-terms" className="card">
@@ -1060,35 +909,8 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
                 <section className="card submitted-success-card">
                   <h3>Application Submitted Successfully</h3>
                   <p className="muted-note">
-                    Application <strong>{appNumber}</strong> is locked and submitted. Download your official two-folder packages below:
+                    Application <strong>{appNumber}</strong> has been submitted and saved to the ISPPD database.
                   </p>
-                  <div className="app-actions" style={{ marginTop: 12 }}>
-                    <a
-                      className="btn-link"
-                      href={grantsApi.getExportUrl(activeRegNo, editingAppId, "folder1")}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Download Folder 1 PDF (Full Signed + Enclosures)
-                    </a>
-                    <a
-                      className="btn-link"
-                      href={grantsApi.getExportUrl(activeRegNo, editingAppId, "folder2")}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Download Folder 2 PDF (Blinded Part III Only)
-                    </a>
-                    <a
-                      className="btn-primary"
-                      style={{ textDecoration: "none" }}
-                      href={grantsApi.getExportUrl(activeRegNo, editingAppId, "zip")}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Download 2-Folder ZIP Package
-                    </a>
-                  </div>
                 </section>
               )}
 
@@ -1107,7 +929,7 @@ export default function GrantPortal({ memberRegNo: externalRegNo = null, onClose
                     className="btn-primary"
                     disabled={saving || !activeGrantSpec.is_eligible}
                   >
-                    {saving ? "Submitting..." : "Submit Application & Generate 2-Folder PDFs"}
+                    {saving ? "Submitting..." : "Submit Application"}
                   </button>
                 </div>
               )}

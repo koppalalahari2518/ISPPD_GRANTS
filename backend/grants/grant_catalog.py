@@ -109,7 +109,7 @@ RESEARCH_PART3_FIELDS: List[Dict[str, Any]] = [
     },
     {
         "name": "timeline_gantt_notes",
-        "label": "Project timeline / Gantt chart description (or fill the Gantt table / upload chart below)",
+        "label": "Project timeline / Gantt chart description (or fill the Gantt table below)",
         "type": "textarea",
         "required": False,
     },
@@ -121,7 +121,7 @@ RESEARCH_PART3_FIELDS: List[Dict[str, Any]] = [
     },
     {
         "name": "is_rct",
-        "label": "Is this study a Randomized Controlled Trial (RCT)? (If Yes, CTRI proof is mandatory)",
+        "label": "Is this study a Randomized Controlled Trial (RCT)?",
         "type": "checkbox",
         "required": False,
     },
@@ -231,20 +231,6 @@ GRANT_CATALOG: Dict[str, Dict[str, Any]] = {
                 "max_words": 200,
             },
         ],
-        "attachments": [
-            {"key": "cv_publications_5yr", "label": "1. Updated biodata / CV with publications in the last 5 years (PubMed, Scopus, WoS)", "required": True},
-            {"key": "travel_assistance_3yr", "label": "2. Declaration / proof regarding travel assistance availed in the last 3 years", "required": True},
-            {"key": "supervisor_support_letter", "label": "3. Letter of support from the proposed supervisor", "required": True},
-            {"key": "invitation_letter", "label": "4. Letter of invitation from Head of Department / College or Organizing Chairman", "required": True},
-            {"key": "dci_isppd_copy", "label": "5. Copy of DCI registration & ISPPD membership", "required": True},
-            {"key": "isppd_events_3yr", "label": "6. Proof of ISPPD Conference / PG Convention attendance in the last 3 years", "required": True},
-            {"key": "abstract_acceptance", "label": "7. Abstract acceptance of the Conference", "required": True},
-            {"key": "abstract_copy", "label": "8. Copy of Abstract of Paper", "required": True},
-            {"key": "other_agency_support", "label": "9. Declaration / proof regarding travel support sanctioned by any other agency", "required": True},
-            {"key": "airfare_estimates", "label": "10. Total airfare estimates from authorized agencies (Economy class shortest route, if applicable)", "required": False},
-            {"key": "conference_brochure", "label": "11. Brochure / Announcement of the Conference", "required": True},
-            {"key": "registration_fee_receipt", "label": "12. Copy of Registration fee paid", "required": True},
-        ],
         "terms_and_conditions": [
             "1. The applicant should be a life member of ISPPD for last 5 years & must have attended at least 3 national events of the society (national conference or PG convention)",
             "2. Pl submit the application in 2 separate folders; folder 1 should have full application duly signed with all enclosures while folder 2 should have ONLY part III of the application (part III points 1-4).",
@@ -299,14 +285,6 @@ GRANT_CATALOG: Dict[str, Dict[str, Any]] = {
             {"name": "budget_manpower", "label": "4(c). Proposed Budget — Manpower (Rs.)", "type": "number", "required": True, "min": 0},
         ],
         "part3_fields": RESEARCH_PART3_FIELDS,
-        "attachments": [
-            {"key": "short_cv_photo", "label": "1. Short C.V. with latest photo", "required": True},
-            {"key": "ethical_clearance", "label": "2. Ethical clearance certificate", "required": True},
-            {"key": "hod_or_senior_undertaking", "label": "3. Certificate undertaking by the HOD or senior good-standing ISPPD life member", "required": True},
-            {"key": "dci_isppd_copy", "label": "4. Copy of updated DCI registration & ISPPD membership", "required": True},
-            {"key": "ctri_proof", "label": "5. In case of RCT: proof of draft registration / final registered CTRI document (ICMR)", "required": False, "required_if_rct": True},
-            {"key": "gantt_chart_file", "label": "6. Project timeline / Gantt chart upload (optional if filled in table)", "required": False},
-        ],
         "terms_and_conditions": [
             "1. The study should be started after receiving the sanction letter from ISPPD Head Office and the duration of the study will be 1 year from the date of approval of grant.",
             "2. Research already completed at the time of receipt of letter or in progress will not be considered for the grant.",
@@ -368,14 +346,6 @@ GRANT_CATALOG: Dict[str, Dict[str, Any]] = {
             {"name": "budget_manpower", "label": "4(c). Proposed Budget — Manpower (Rs.)", "type": "number", "required": True, "min": 0},
         ],
         "part3_fields": RESEARCH_PART3_FIELDS,
-        "attachments": [
-            {"key": "short_cv_photo_both", "label": "1. Short CV with latest photo of both researcher & Guide", "required": True},
-            {"key": "ethical_clearance", "label": "2. Ethical Clearance Certificate", "required": True},
-            {"key": "hod_undertaking", "label": "3. Certificate Undertaking by the HOD", "required": True},
-            {"key": "dci_isppd_copy", "label": "4. Copy of updated DCI registration & ISPPD membership", "required": True},
-            {"key": "ctri_proof", "label": "5. In case of RCT: proof of draft registration / final registered CTRI document (ICMR)", "required": False, "required_if_rct": True},
-            {"key": "gantt_chart_file", "label": "6. Project timeline / Gantt chart upload (optional if filled in table)", "required": False},
-        ],
         "terms_and_conditions": [
             "1. Eligibility: Only 1st and 2nd year post graduate students can apply for this research grant.",
             "2. The study should be started after receiving the sanction letter from ISPPD Head Office and the duration of the study will be 1 year from the date of approval of grant.",

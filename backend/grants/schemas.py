@@ -34,18 +34,6 @@ class TimelineRow(BaseModel):
     end_month: int = Field(ge=1, le=12)
 
 
-class AttachmentOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    attachment_key: str
-    attachment_label: str
-    original_filename: str
-    content_type: str
-    file_size: int
-    uploaded_at: datetime
-
-
 class ApplicationSaveIn(BaseModel):
     application_id: Optional[int] = None
     grant_type: str
@@ -99,4 +87,3 @@ class ApplicationOut(BaseModel):
     submitted_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime
-    attachments: List[AttachmentOut] = Field(default_factory=list)

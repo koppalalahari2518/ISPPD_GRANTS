@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, Column, Date, DateTime, ForeignKey, Integer, String, Text
-from sqlalchemy.orm import declarative_base, relationship
+from sqlalchemy import Boolean, Column, Date, DateTime, Integer, String, Text
+from sqlalchemy.orm import declarative_base
 
 # Dev team: replace with `from app.database import Base` to share your existing SQLAlchemy Base
 Base = declarative_base()
@@ -45,34 +45,6 @@ class GrantApplication(Base):
     countersign_mobile = Column(String(40), nullable=True)
     countersign_email = Column(String(200), nullable=True)
 
-    folder1_pdf_path = Column(String(500), nullable=True)
-    folder2_pdf_path = Column(String(500), nullable=True)
-
     submitted_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=utcnow_naive, nullable=False)
     updated_at = Column(DateTime, default=utcnow_naive, onupdate=utcnow_naive, nullable=False)
-
-    attachments = relationship(
-        "GrantAttachment",
-        back_populates="application",
-        cascade="all, delete-orphan",
-    )
-
-
-class GrantAttachment(Base):
-    """Stores metadata for uploaded grant enclosures."""
-
-    __tablename__ = "grant_attachments"
-
-    id = Column(Integer, primary_key=True, index=True)
-    application_id = Column(Integer, ForeignKey("grant_applications.id", ondelete="CASCADE"), index=True, nullable=False)
-    attachment_key = Column(String(100), nullable=False)
-    attachment_label = Column(String(300), nullable=False)
-    original_filename = Column(String(255), nullable=False)
-    stored_filename = Column(String(255), nullable=False)
-    stored_path = Column(String(500), nullable=False)
-    content_type = Column(String(120), nullable=False)
-    file_size = Column(Integer, nullable=False)
-    uploaded_at = Column(DateTime, default=utcnow_naive, nullable=False)
-
-    application = relationship("GrantApplication", back_populates="attachments")

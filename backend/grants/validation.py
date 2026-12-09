@@ -30,10 +30,9 @@ def validate_submission_payload(
     countersign_isppd_no: str | None,
     countersign_mobile: str | None,
     countersign_email: str | None,
-    uploaded_attachment_keys: set[str],
 ) -> List[str]:
     """
-    Validate all required fields, word limits, character limits, and mandatory attachments
+    Validate all required fields, word limits, character limits, and timeline
     before allowing final submission.
     """
     errors: List[str] = []
@@ -98,18 +97,10 @@ def validate_submission_payload(
     if spec.get("has_timeline_gantt"):
         has_notes = bool(str(part3.get("timeline_gantt_notes", "")).strip())
         has_rows = len(timeline) > 0
-        has_file = "gantt_chart_file" in uploaded_attachment_keys
-        if not (has_notes or has_rows or has_file):
+        if not (has_notes or has_rows):
             errors.append(
-                "Part III - Provide project timeline / Gantt chart (description, timeline rows, or uploaded file)."
+                "Part III - Provide project timeline / Gantt chart (description or timeline rows)."
             )
-
-    # Attachments
-    is_rct = bool(part3.get("is_rct"))
-    for att in spec["attachments"]:
-        must_upload = bool(att.get("required")) or (bool(att.get("required_if_rct")) and is_rct)
-        if must_upload and att["key"] not in uploaded_attachment_keys:
-            errors.append(f"Mandatory attachment missing: {att['label']}")
 
     # Declaration & Countersign
     if not declaration_accepted:

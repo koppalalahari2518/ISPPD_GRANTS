@@ -1,6 +1,6 @@
--- MSSQL Production Schema for ISPPD Grants Module
--- Run this on your ISPPD MSSQL database (or let SQLAlchemy Base.metadata.create_all() create them).
--- Note: In production, `member_id` / `isppd_reg_no` references your existing live ISPPD Members table.
+-- MSSQL Production Schema for ISPPD 3 Grant Forms
+-- Run once on your live ISPPD MSSQL database (dbo.grant_applications).
+-- `member_id` / `isppd_reg_no` references your existing live ISPPD Members table.
 
 CREATE TABLE dbo.grant_applications (
     id INT IDENTITY(1,1) PRIMARY KEY,
@@ -32,9 +32,6 @@ CREATE TABLE dbo.grant_applications (
     countersign_mobile NVARCHAR(40) NULL,
     countersign_email NVARCHAR(200) NULL,
 
-    folder1_pdf_path NVARCHAR(500) NULL,
-    folder2_pdf_path NVARCHAR(500) NULL,
-
     submitted_at DATETIME2 NULL,
     created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
@@ -44,20 +41,3 @@ CREATE INDEX IX_grant_applications_member_id ON dbo.grant_applications(member_id
 CREATE INDEX IX_grant_applications_isppd_reg_no ON dbo.grant_applications(isppd_reg_no);
 CREATE INDEX IX_grant_applications_grant_type ON dbo.grant_applications(grant_type);
 CREATE INDEX IX_grant_applications_status ON dbo.grant_applications(status);
-
-CREATE TABLE dbo.grant_attachments (
-    id INT IDENTITY(1,1) PRIMARY KEY,
-    application_id INT NOT NULL,
-    attachment_key NVARCHAR(100) NOT NULL,
-    attachment_label NVARCHAR(300) NOT NULL,
-    original_filename NVARCHAR(255) NOT NULL,
-    stored_filename NVARCHAR(255) NOT NULL,
-    stored_path NVARCHAR(500) NOT NULL,
-    content_type NVARCHAR(120) NOT NULL,
-    file_size INT NOT NULL,
-    uploaded_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
-    CONSTRAINT FK_grant_attachments_app FOREIGN KEY (application_id)
-        REFERENCES dbo.grant_applications(id) ON DELETE CASCADE
-);
-
-CREATE INDEX IX_grant_attachments_app_id ON dbo.grant_attachments(application_id);
